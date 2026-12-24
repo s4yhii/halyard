@@ -6,3 +6,5 @@ run.env
 # build artifacts
 **/node_modules/
 *.log
+submission/
+halyard-evidence-*.tgz
