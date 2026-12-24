@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /_diag/
+Disallow: /exports/
+Disallow: /office/
+Disallow: /render/
+Disallow: /staff/
+Disallow: /library/

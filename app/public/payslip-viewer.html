@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Payslip - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Payslip</h1><div class="card"><pre id="body">Loading...</pre><p class="muted" id="ack"></p><p><a id="print">Printable version</a></p></div>
+<script>
+if (Halyard.requireLogin()) {
+  var doc = new URLSearchParams(location.search).get('doc') || '';
+  Halyard.api('/papi/payslips/' + doc).then(function (r) { Halyard.text(document.getElementById('body'), r.payslip.body); document.getElementById('print').href = '/papi/payslips/' + r.payslip.id + '/print'; })
+    .catch(function (e) { Halyard.text(document.getElementById('body'), e.message); });
+  Halyard.api('/papi/payslips/' + doc + '/acknowledge', { method: 'POST', json: {} }).then(function () { Halyard.text(document.getElementById('ack'), 'Marked as read.'); }).catch(function () {});
+}
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

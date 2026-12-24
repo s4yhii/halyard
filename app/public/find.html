@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Search - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Search help</h1><div class="card"><form id="sf"><input name="q" placeholder="Search the help centre"></form><div id="results" class="muted"></div></div>
+<script>
+function show() { var q = decodeURIComponent(location.hash.replace(/^#q=/, '')); if (q) document.getElementById('results').innerHTML = 'Showing articles for <b>' + q + '</b>'; }
+document.getElementById('sf').addEventListener('submit', function (e) { e.preventDefault(); location.hash = 'q=' + encodeURIComponent(e.target.q.value); });
+window.addEventListener('hashchange', show); show();
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

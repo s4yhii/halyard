@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Wallets - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Wallets</h1><div class="card"><table id="w"></table></div>
+<div class="card"><h2>Send money</h2><form id="tf"><p><label>From <select name="from" id="from"></select></label></p><p><label>To wallet number <input name="to"></label></p>
+<p><label>Amount (pence) <input name="cents" type="number" min="1"></label></p><p><label>Reference <input name="memo"></label></p><button>Send</button> <span id="tmsg"></span></form></div>
+<div class="card"><h2>Instant payout</h2><form id="pf"><p><label>Amount (pence) <input name="cents" type="number" min="1"></label></p><button>Pay out</button> <span id="pmsg"></span></form></div>
+<script>
+if (Halyard.requireLogin()) {
+  Halyard.api('/papi/wallets').then(function (r) { r.wallets.forEach(function (w) { var tr = Halyard.el('tr'); [w.id, w.label, Halyard.money(w.cents), w.status].forEach(function (c) { tr.appendChild(Halyard.text(Halyard.el('td'), c)); }); document.getElementById('w').appendChild(tr); document.getElementById('from').appendChild(Halyard.el('option', { value: w.id }, [w.label + ' ' + w.id])); }); });
+  document.getElementById('tf').addEventListener('submit', function (e) { e.preventDefault(); var f = e.target;
+    Halyard.api('/papi/transfers', { method: 'POST', json: { from: f.from.value, to: f.to.value, cents: f.cents.value, memo: f.memo.value } })
+      .then(function (r) { Halyard.text(document.getElementById('tmsg'), 'Transfer ' + r.transfer.status); }).catch(function (x) { Halyard.text(document.getElementById('tmsg'), x.message); }); });
+  document.getElementById('pf').addEventListener('submit', function (e) { e.preventDefault();
+    Halyard.api('/papi/payouts', { method: 'POST', json: { wallet: document.getElementById('from').value, cents: e.target.cents.value } })
+      .then(function (r) { Halyard.text(document.getElementById('pmsg'), 'Paid out. Remaining today ' + Halyard.money(r.remainingToday)); }).catch(function (x) { Halyard.text(document.getElementById('pmsg'), x.message); }); });
+}
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

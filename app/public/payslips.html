@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Payslips - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Payslips</h1><div class="card"><label>Wallet <select id="wal"></select></label> <label>Sort <select id="ord"><option value="period">Period</option><option value="net">Net pay</option></select></label><table id="t"></table></div>
+<script>
+if (Halyard.requireLogin()) {
+  function load() { Halyard.api('/papi/payslips?wallet=' + encodeURIComponent(document.getElementById('wal').value) + '&order=' + document.getElementById('ord').value + '&dir=desc').then(function (r) {
+    var t = document.getElementById('t'); t.innerHTML = '';
+    r.payslips.forEach(function (p) { var tr = Halyard.el('tr'); tr.appendChild(Halyard.text(Halyard.el('td'), p.period)); tr.appendChild(Halyard.text(Halyard.el('td'), Halyard.money(p.net)));
+      var a = Halyard.el('a', { href: '/payslip-viewer.html?doc=' + p.id }, ['View']); var td = Halyard.el('td'); td.appendChild(a); tr.appendChild(td); t.appendChild(tr); }); }); }
+  Halyard.api('/papi/wallets').then(function (r) { r.wallets.forEach(function (w) { document.getElementById('wal').appendChild(Halyard.el('option', { value: w.id }, [w.label + ' ' + w.id])); }); load(); });
+  document.getElementById('ord').addEventListener('change', load); document.getElementById('wal').addEventListener('change', load);
+}
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

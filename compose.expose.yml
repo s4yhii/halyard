@@ -1,0 +1,7 @@
+# Publishes the tap reverse proxy to the host loopback so a harness on the host
+# can reach the target. Localhost-only on purpose; never bind this to 0.0.0.0.
+services:
+  tap:
+    ports:
+      - "127.0.0.1:8080:80"     # web
+      - "127.0.0.1:9000:9000"   # batch worker

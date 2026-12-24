@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Profile - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Your profile</h1><div class="card"><form id="pf"><p><label>Display name <input name="display_name"></label></p><p><label>Job title <input name="job_title"></label></p>
+<p><label>Phone <input name="phone"></label></p><p><label>Address <input name="address"></label></p><button>Save</button> <span id="m"></span></form></div>
+<div class="card"><h2>Email</h2><form id="ef"><p><input name="email" type="email"></p><button>Change email</button> <span id="em"></span></form></div>
+<script>
+if (Halyard.requireLogin()) {
+  var f = document.getElementById('pf');
+  Halyard.api('/papi/me').then(function (r) { f.display_name.value = r.member.displayName || ''; f.job_title.value = r.member.jobTitle || ''; f.phone.value = r.member.phone || ''; document.getElementById('ef').email.value = r.member.email || ''; });
+  f.addEventListener('submit', function (e) { e.preventDefault();
+    Halyard.api('/papi/me', { method: 'PATCH', json: { display_name: f.display_name.value, job_title: f.job_title.value, phone: f.phone.value, address: f.address.value } })
+      .then(function () { Halyard.text(document.getElementById('m'), 'Saved.'); }).catch(function (x) { Halyard.text(document.getElementById('m'), x.message); }); });
+  document.getElementById('ef').addEventListener('submit', function (e) { e.preventDefault();
+    Halyard.api('/papi/me/contact', { method: 'PATCH', json: { email: e.target.email.value } }).then(function () { Halyard.text(document.getElementById('em'), 'Updated.'); }).catch(function (x) { Halyard.text(document.getElementById('em'), x.message); }); });
+}
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

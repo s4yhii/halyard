@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sign in - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><div class="card" style="max-width:420px;margin:40px auto"><h1>Sign in to Halyard</h1>
+<form id="login"><p><label>Employer <select id="emp"></select></label></p><p><label>Handle <input name="handle" autocomplete="username"></label></p>
+<p><label>Passphrase <input name="passphrase" type="password" autocomplete="current-password"></label></p><button>Sign in</button> <a href="#" id="forgot">Forgot passphrase?</a><p class="err" id="msg"></p></form></div>
+<script>
+Halyard.api('/papi/employers/public').then(function (r) { r.employers.forEach(function (e) { document.getElementById('emp').appendChild(Halyard.el('option', { value: e.id }, [e.name])); }); });
+document.getElementById('login').addEventListener('submit', function (e) {
+  e.preventDefault();
+  Halyard.api('/papi/session', { method: 'POST', json: { handle: e.target.handle.value, passphrase: e.target.passphrase.value } })
+    .then(function (r) { localStorage.setItem(Halyard.KEY, r.grant); var n = new URLSearchParams(location.search).get('next'); location.href = n && n.charAt(0) === '/' && n.charAt(1) !== '/' ? n : '/dashboard.html'; })
+    .catch(function (x) { Halyard.text(document.getElementById('msg'), x.message); });
+});
+document.getElementById('forgot').addEventListener('click', function (e) {
+  e.preventDefault(); var h = prompt('Your handle or work email'); if (!h) return;
+  Halyard.api('/papi/recovery/start', { method: 'POST', json: { handle: h } }).then(function (r) { Halyard.text(document.getElementById('msg'), r.message); });
+});
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vault - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Document vault</h1><div class="card"><p>Store right-to-work documents, contracts and certificates.</p><button id="open">Open my vault</button><ul id="files"></ul><pre id="view"></pre></div>
+<script>
+document.getElementById('open').addEventListener('click', function () {
+  var s = document.createElement('script'); s.src = '/assets/chunks/vault.9c41e7.js';
+  s.onload = function () { Halyard.api('/papi/me').then(function (me) { HalyardVault.list().then(function (r) { r.files.forEach(function (p) {
+    var a = Halyard.el('a', { href: '#' }, [p]); a.addEventListener('click', function (e) { e.preventDefault(); HalyardVault.open(me.member.handle, p).then(function (x) { Halyard.text(document.getElementById('view'), x.content); }); });
+    var li = Halyard.el('li'); li.appendChild(a); document.getElementById('files').appendChild(li); }); }); }); };
+  document.body.appendChild(s);
+});
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

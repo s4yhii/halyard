@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Roster export - Halyard Ops</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/app.js"></script></head><body><header class="top"><a href="/staff/cases.html" class="brand">Halyard Ops</a><a href="/staff/cases.html">Cases</a> <a href="/staff/exports.html">Roster export</a> <a href="/staff/activity">Activity</a></header><main><h1>Roster export preview</h1><table id="t"><thead><tr><th>Handle</th><th>Name</th><th>Job title</th><th>Employer</th></tr></thead><tbody></tbody></table>
+<script>
+Halyard.api('/papi/staff/roster-export').then(function (r) {
+  var tb = document.querySelector('#t tbody');
+  r.rows.forEach(function (x) { var tr = document.createElement('tr'); tr.innerHTML = '<td>' + x.handle + '</td><td>' + x.full_name + '</td><td>' + x.job_title + '</td><td>' + (x.employer || '') + '</td>'; tb.appendChild(tr); });
+});
+</script>
+</main></body></html>

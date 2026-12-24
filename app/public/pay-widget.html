@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pay - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><div class="card" id="w"><h2>Quick pay</h2><div id="slot" class="muted">Waiting for checkout details...</div></div>
+<script>
+window.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type === 'checkout' && d.html) document.getElementById('slot').innerHTML = d.html;
+  if (d.type === 'session' && d.grant) localStorage.setItem(Halyard.KEY, d.grant);
+});
+if (window.parent !== window) window.parent.postMessage({ type: 'ready', widget: 'quick-pay', session: Halyard.grant() }, '*');
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

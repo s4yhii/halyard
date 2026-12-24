@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kudos - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Kudos</h1><div class="card"><h2>Send kudos</h2><form id="kf"><p><label>Colleague <select name="to" id="to"></select></label></p><p><label>Message <textarea name="body" rows="3"></textarea></label></p><button>Send</button> <span id="m"></span></form></div>
+<div class="card"><h2>Inbox</h2><ul id="inbox"></ul></div>
+<script>
+if (Halyard.requireLogin()) {
+  Halyard.api('/papi/colleagues').then(function (r) { r.colleagues.forEach(function (c) { document.getElementById('to').appendChild(Halyard.el('option', { value: c.handle }, [c.display_name + ' (' + c.handle + ')'])); }); });
+  Halyard.api('/papi/kudos/inbox').then(function (r) { r.inbox.forEach(function (k) { document.getElementById('inbox').appendChild(Halyard.text(Halyard.el('li'), k.from_handle + ': ' + k.body)); }); });
+  document.getElementById('kf').addEventListener('submit', function (e) { e.preventDefault(); var f = e.target;
+    Halyard.api('/papi/kudos', { method: 'POST', json: { to: f.to.value, body: f.body.value } }).then(function () { Halyard.text(document.getElementById('m'), 'Sent!'); }).catch(function (x) { Halyard.text(document.getElementById('m'), x.message); }); });
+}
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

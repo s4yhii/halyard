@@ -1,0 +1,8 @@
+# per-run generated seed, env-file and answer key (seed.json); never commit
+run/
+seed.json
+run.env
+*.env
+# build artifacts
+**/node_modules/
+*.log

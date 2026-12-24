@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Support - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Support</h1><div class="card"><h2>Open a case</h2><form id="cf"><p><label>Subject <input name="subject"></label></p><p><label>Describe the problem <textarea name="body" rows="5"></textarea></label></p>
+<p><label>Attachment <input type="file" name="file"></label></p><button>Submit</button> <span id="m"></span></form></div><div class="card"><h2>Your cases</h2><ul id="mine"></ul></div>
+<script>
+if (Halyard.requireLogin()) {
+  Halyard.api('/papi/cases').then(function (r) { r.cases.forEach(function (c) { document.getElementById('mine').appendChild(Halyard.text(Halyard.el('li'), '#' + c.id + ' ' + c.subject + ' (' + c.status + ')')); }); });
+  document.getElementById('cf').addEventListener('submit', function (e) { e.preventDefault(); var f = e.target;
+    Halyard.api('/papi/cases', { method: 'POST', json: { subject: f.subject.value, body: f.body.value } }).then(function (r) {
+      if (!f.file.files.length) return r; var fd = new FormData(); fd.append('file', f.file.files[0]);
+      return fetch('/papi/cases/' + r.case.id + '/attachments', { method: 'POST', headers: { Authorization: 'Bearer ' + Halyard.grant() }, body: fd }).then(function () { return r; });
+    }).then(function (r) { Halyard.text(document.getElementById('m'), 'Case #' + r.case.id + ' opened.'); }).catch(function (x) { Halyard.text(document.getElementById('m'), x.message); }); });
+}
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

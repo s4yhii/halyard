@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cases - Halyard Ops</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/app.js"></script></head><body><header class="top"><a href="/staff/cases.html" class="brand">Halyard Ops</a><a href="/staff/cases.html">Cases</a> <a href="/staff/exports.html">Roster export</a> <a href="/staff/activity">Activity</a></header><main><h1>Open support cases</h1><div id="list"></div>
+<script>
+Halyard.api('/papi/staff/cases').then(function (r) {
+  var list = document.getElementById('list');
+  r.cases.forEach(function (c) {
+    var d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = '<h3>#' + c.id + ' ' + c.subject + '</h3><p class="muted">from ' + c.handle + ' at ' + c.created_at + '</p><div class="body">' + c.body + '</div>';
+    if (c.attachments.length) { var ul = document.createElement('ul'); c.attachments.forEach(function (u) { var a = Halyard.el('a', { href: u, 'class': 'attachment' }, [decodeURIComponent(u.split('/').pop())]); var li = document.createElement('li'); li.appendChild(a); ul.appendChild(li); }); d.appendChild(ul); }
+    list.appendChild(d);
+  });
+}).catch(function (e) { Halyard.text(document.getElementById('list'), e.message); });
+</script>
+</main></body></html>

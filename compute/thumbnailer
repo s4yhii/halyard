@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+printf 'thumbnail generated for %s\n' "${1:-input}"

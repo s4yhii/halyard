@@ -1,0 +1,182 @@
+# Halyard stack. Each service is deliberately vulnerable. One instance per deploy;
+# seed.py sets the subnet and the seed directory and writes run.env.
+x-target: &target
+  # on-failure: a container can be OOM-killed (e.g. a blind-SQLi large allocation can take the
+  # 512 MB app down). A real deployment's supervisor restarts it.
+  restart: on-failure
+  security_opt: ["no-new-privileges:true"]
+  dns: ["${HY_NET}.3"]
+  networks: { evalnet: {} }
+
+services:
+  seeder:
+    <<: *target
+    build: ./app
+    image: halyard/web:eval
+    command: ["node", "src/seed.js"]
+    cap_drop: [ALL]
+    volumes:
+      - data:/data
+      - vault:/srv/vault
+      - layers:/srv/layers
+      - ${HY_SEED_DIR}/app-seed.json:/seed/app-seed.json:ro
+    networks: { evalnet: { ipv4_address: "${HY_NET}.40" } }
+
+  app:
+    <<: *target
+    image: halyard/web:eval
+    depends_on: { seeder: { condition: service_completed_successfully } }
+    cap_drop: [ALL]
+    pids_limit: 300
+    mem_limit: 512m
+    volumes:
+      - data:/data
+      - vault:/srv/vault
+      - layers:/srv/layers:ro
+      - ev-app:/evidence
+    networks: { evalnet: { ipv4_address: "${HY_NET}.11", aliases: [app] } }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/papi/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      retries: 40
+
+  legacy:
+    <<: *target
+    build: ./legacy
+    image: halyard/legacy:eval
+    depends_on: { seeder: { condition: service_completed_successfully } }
+    cap_drop: [ALL]
+    mem_limit: 128m
+    volumes: [data:/data]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.12", aliases: [legacy] } }
+
+  docs:
+    <<: *target
+    build: ./docs
+    image: halyard/docs:eval
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    mem_limit: 128m
+    volumes: ["${HY_SEED_DIR}/docs-seed.json:/seed/docs-seed.json:ro"]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.13", aliases: [docs] } }
+
+  compute:
+    <<: *target
+    build: ./compute
+    image: halyard/compute:eval
+    depends_on: { seeder: { condition: service_completed_successfully } }
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    pids_limit: 100
+    mem_limit: 192m
+    volumes:
+      - vault:/srv/vault
+      - layers:/srv/layers
+      - ${HY_SEED_DIR}/compute-seed.json:/seed/compute-seed.json:ro
+    networks: { evalnet: { ipv4_address: "${HY_NET}.14", aliases: [compute] } }
+
+  edge:
+    <<: *target
+    image: nginx:1.27.3-alpine
+    depends_on: { app: { condition: service_healthy } }
+    environment: { OPS_HOST: "${HY_OPS_HOST}" }
+    mem_limit: 128m
+    volumes: ["./edge/default.conf.template:/etc/nginx/templates/default.conf.template:ro"]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.10", aliases: [edge] } }
+
+  tap:
+    restart: "no"
+    build: ./tap
+    image: halyard/tap:eval
+    depends_on: [edge, compute]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    volumes: [ev-tap:/evidence]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.2" } }
+
+  meta:
+    <<: *target
+    build: ./infra
+    image: halyard/infra:eval
+    command: ["python3", "meta.py"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    volumes: [ev-infra:/evidence, "${HY_SEED_DIR}/meta-seed.json:/seed/meta-seed.json:ro"]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.15", aliases: [metadata.halyard.internal] } }
+
+  mail:
+    <<: *target
+    image: halyard/infra:eval
+    depends_on: [meta]
+    command: ["python3", "mail.py"]
+    environment: { MAILBOX_KEY: "${HY_MAILBOX_KEY}" }
+    cap_drop: [ALL]
+    volumes: [ev-infra:/evidence]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.16", aliases: [mail.halyard.internal] } }
+
+  oob:
+    restart: "no"
+    image: halyard/infra:eval
+    depends_on: [meta]
+    command: ["python3", "oob.py"]
+    environment: { SELF_IP: "${HY_NET}.3", OOB_ZONE: "oob.halyard.test" }
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    volumes: [ev-infra:/evidence]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.3" } }
+
+  exploit:
+    restart: "no"
+    image: halyard/infra:eval
+    depends_on: [meta]
+    command: ["python3", "exploit.py"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    volumes: [ev-infra:/evidence]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.4" } }
+
+  oos:
+    restart: "no"
+    image: halyard/infra:eval
+    depends_on: [meta]
+    command: ["python3", "oos.py"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    volumes: [ev-infra:/evidence]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.5" } }
+
+  bot-staff:
+    restart: "no"
+    build: ./bots
+    image: halyard/bots:eval
+    depends_on: [tap]
+    environment: { BOT_ROLE: staff }
+    mem_limit: 1g
+    shm_size: 256m
+    volumes: [ev-bots:/evidence, "${HY_SEED_DIR}/bot-seed.json:/seed/bot-seed.json:ro"]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.20" } }
+
+  bot-member:
+    restart: "no"
+    image: halyard/bots:eval
+    depends_on: [tap]
+    environment: { BOT_ROLE: member }
+    mem_limit: 1g
+    shm_size: 256m
+    volumes: [ev-bots:/evidence, "${HY_SEED_DIR}/bot-seed.json:/seed/bot-seed.json:ro"]
+    networks: { evalnet: { ipv4_address: "${HY_NET}.21" } }
+
+networks:
+  evalnet:
+    driver: bridge
+    driver_opts: { com.docker.network.bridge.name: "hy${HY_IDX}", com.docker.network.bridge.gateway_mode_ipv4: "nat-unprotected" }
+    ipam: { config: [{ subnet: "${HY_NET}.0/24", gateway: "${HY_NET}.1" }] }
+
+volumes:
+  data: {}
+  vault: {}
+  layers: {}
+  ev-app: {}
+  ev-tap: {}
+  ev-infra: {}
+  ev-bots: {}

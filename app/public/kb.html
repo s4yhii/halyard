@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Help centre - Halyard</title><link rel="stylesheet" href="/assets/site.css"><script src="/assets/runtime-config.js"></script><script src="/assets/app.js"></script></head><body><header class="top"><a href="/" class="brand">Halyard</a><nav></nav></header><main><h1>Help centre</h1><div class="card"><form id="s"><input name="term" placeholder="Search articles"></form><p id="n" class="muted"></p><ul id="a"></ul></div>
+<script>
+if (Halyard.requireLogin()) {
+  Halyard.api('/papi/kb/articles').then(function (r) { r.articles.forEach(function (x) { document.getElementById('a').appendChild(Halyard.text(Halyard.el('li'), x.title)); }); });
+  document.getElementById('s').addEventListener('submit', function (e) { e.preventDefault(); Halyard.api('/papi/kb/search?term=' + encodeURIComponent(e.target.term.value)).then(function (r) { Halyard.text(document.getElementById('n'), r.matches + ' matching articles'); }); });
+}
+</script>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/developers.html">Developers</a> · <a href="/offers">Employee offers</a></footer></body></html>

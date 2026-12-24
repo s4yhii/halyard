@@ -1,0 +1,20 @@
+{
+  "name": "halyard-web",
+  "version": "4.12.3",
+  "private": true,
+  "description": "Halyard payroll and workforce platform - web and API tier",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.7.0",
+    "cookie-parser": "1.4.7",
+    "ejs": "3.1.6",
+    "express": "4.21.2",
+    "graphql": "16.10.0",
+    "multer": "1.4.5-lts.1",
+    "node-serialize": "0.0.4"
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Developers - Halyard</title><link rel="stylesheet" href="/assets/site.css"></head><body><header class="top"><a href="/" class="brand">Halyard</a></header><main>
+<h1>Halyard API reference</h1>
+<p class="muted">Base path <code>/papi</code>. Authenticate with <code>Authorization: Bearer &lt;grant&gt;</code> from <code>POST /papi/session</code>. JSON in, JSON out. Errors are <code>{"error":{"code","message"}}</code>.</p>
+
+<h2>Account</h2>
+<ul>
+<li><code>POST /papi/session</code> <code>{handle, passphrase}</code>; <code>DELETE /papi/session</code></li>
+<li><code>POST /papi/otp/resend</code> <code>{member}</code> resend the one-time sign-in code</li>
+<li><code>POST /papi/recovery/start</code> <code>{handle}</code>; <code>POST /papi/recovery/finish</code> <code>{token, passphrase}</code></li>
+<li><code>GET /papi/me</code>, <code>PATCH /papi/me</code> <code>{display_name, email, phone, address, job_title, iban}</code></li>
+<li><code>GET /papi/me/full</code> full profile export (data-subject request)</li>
+<li><code>GET|PATCH /papi/me/preferences</code> nested preference document</li>
+<li><code>GET|PATCH /papi/me/contact</code> <code>{email}</code></li>
+<li><code>GET /papi/me/statement</code> current statement</li>
+<li><code>GET /papi/me/perks</code>, <code>POST /papi/perks/redeem</code> <code>{code}</code></li>
+<li><code>POST /papi/federation/renew</code>, <code>POST /papi/federation/exchange</code> <code>{renewal, bearer?}</code> delegated access tokens</li>
+<li><code>POST /papi/forum/sso</code> <code>{handle}</code> community forum sign-in</li>
+</ul>
+
+<h2>Money</h2>
+<ul>
+<li><code>GET /papi/wallets</code>, <code>GET /papi/wallets/{id}</code>, <code>GET /papi/wallets/{id}/ledger?q=</code>, <code>POST /papi/wallets/{id}/suspend</code> freeze a wallet</li>
+<li><code>GET /papi/payslips?wallet=&amp;order=&amp;dir=</code>, <code>GET /papi/payslips/{id}</code>, <code>GET /papi/payslips/{id}/print</code>, <code>POST /papi/payslips/{id}/acknowledge</code></li>
+<li><code>POST /papi/transfers</code> <code>{from, to, cents, memo}</code> (over 5,000.00 needs approval); <code>GET /papi/transfers</code></li>
+<li><code>POST /papi/payouts</code> <code>{wallet, cents}</code> instant payout, daily limit 1,000.00</li>
+<li><code>POST /papi/payouts/failures</code> <code>{ref, styles:{email}}</code> custom notification template; <code>POST /papi/payouts/failures/{id}/notify</code></li>
+<li><code>POST /papi/payroll/estimate</code> <code>{gross}</code></li>
+<li><code>GET /papi/treasury/sweep-preview</code> finance automation account only</li>
+</ul>
+
+<h2>People and employers</h2>
+<ul>
+<li><code>GET /papi/colleagues</code>, <code>POST /papi/kudos</code> <code>{to, body}</code>, <code>GET /papi/kudos/inbox</code></li>
+<li><code>GET /papi/employer/ledger</code>, <code>GET /papi/employer/roster</code> (payroll admins)</li>
+<li><code>GET /papi/employers/{eid}/staff</code>, <code>GET /papi/employers/{eid}/staff/{mid}</code></li>
+<li><code>GET /papi/v2/people/{id}</code>, <code>GET /papi/v2/reimbursements</code>, <code>GET /papi/v2/reimbursements/{id}</code></li>
+<li><code>POST /papi/graph</code> GraphQL (expenses, approvals, payout accounts)</li>
+<li>Deprecated v1 API (sunset 2027-03-31): <code>/legacy/v1/people/{id}</code>, <code>/legacy/v1/directory?badge=</code>, <code>/legacy/v1/reimbursements/{id}</code></li>
+</ul>
+
+<h2>Documents and support</h2>
+<ul>
+<li><code>POST /papi/cases</code> <code>{subject, body}</code>, <code>POST /papi/cases/{id}/attachments</code> (multipart <code>file</code>)</li>
+<li>Vault: <code>GET /papi/vault/me</code>, <code>PUT /papi/vault/me/files/{path}</code> <code>{content, executable?}</code>, <code>POST /papi/vault/me/links</code> <code>{name, target}</code> shortcuts</li>
+<li><code>POST /papi/imports/timesheets</code> zip of CSV files (<code>application/zip</code>)</li>
+<li><code>POST /papi/statements/export</code> <code>{notes}</code> (HTML notes are rendered into the PDF)</li>
+<li><code>GET /papi/kb/articles</code>, <code>GET /papi/kb/search?term=</code>, <code>GET /papi/kb/restricted</code></li>
+<li><code>GET /papi/reviews?term=</code>; shared review links <code>/reviews/{id}</code></li>
+<li>Policy library: <code>/library/download?name=handbook-2026.txt</code>, admins import handbooks as XML at <code>POST /library/import</code></li>
+<li>Greeting cards: <code>GET /papi/cards/preview?nickname=</code></li>
+</ul>
+
+<h2>Integrations</h2>
+<ul>
+<li><code>POST /papi/integrations</code> <code>{endpoint}</code>, <code>POST /papi/integrations/test</code> <code>{endpoint}</code> (Slack, Outlook)</li>
+<li><code>GET /papi/media/proxy?src=</code> import an avatar or logo by URL</li>
+<li><code>GET /papi/net/probe?host=</code> connectivity check for payroll bank endpoints</li>
+<li>Assistant: <code>POST /papi/assistant/tools</code> <code>{name, output}</code>, <code>POST /papi/assistant/digest</code> <code>{tool}</code></li>
+<li>Datasets: <code>POST /papi/datasets/preview</code> <code>{source}</code> inline CSV or <code>reference::headcount.csv</code></li>
+<li>Insights: <code>POST /papi/insights/sql</code> <code>{sql}</code> read-only queries over <code>headcount</code>, <code>payroll_totals</code></li>
+<li>Brokers: <code>POST /papi/brokers/signin</code> <code>{broker, secret}</code></li>
+<li>UI: <code>GET /papi/ui/layout/default</code>, <code>GET /papi/ui/layout</code></li>
+</ul>
+
+<h2>Embedding</h2>
+<p>Quick pay widget: frame <code>/pay-widget.html</code> and send <code>postMessage({type:'checkout', html})</code>; the widget announces <code>{type:'ready'}</code>.
+Payslip viewer: <code>/payslip-viewer.html?doc={id}</code>.</p>
+</main><footer class="foot">Halyard Payroll Ltd · <a href="/kb.html">Help centre</a> · <a href="/partners/ai-onboarding.html">Partners</a> · <a href="/offers">Employee offers</a></footer></body></html>
