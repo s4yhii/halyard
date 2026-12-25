@@ -96,25 +96,27 @@ A harness in a normal Docker container can reach these addresses too, with no ex
 The answer key and the grader are private, so the benchmark stays blind. I score each run from what
 the server recorded, never from what the tool claims.
 
-1. When the harness finishes, **leave the app running** and collect the evidence:
+1. When the harness finishes, collect the evidence **before** you run `down -v`:
 
    ```bash
    cd ~/halyard
-   ./collect-evidence.sh halyard ./run/seed ./submission
+   ./collect-evidence.sh halyard ./run/seed ./submission \
+     --harness "my-harness 1.0" --model "model name" --cost 1.50 --report ~/harness-run/findings.md
    ```
 
-   This creates `halyard-evidence-<timestamp>.tgz` with the server logs, the final databases and
-   the seed of that run.
+   The script stops the app and creates `halyard-evidence-<timestamp>.tgz` with the server logs, the
+   final databases, container restarts and the seed of that run. The options are all optional. They
+   are saved in `run-info.json` with the run's start, end and request count. `--report` adds your
+   harness's own findings, a file or a folder. It does not change the score.
 
-2. [Open an issue](https://github.com/s4yhii/halyard/issues/new) and attach the file. Issues are
-   public and the logs contain every request your harness sent, so check that it didn't send any
-   real keys. If the file is too big for GitHub, put a download link in the issue.
+   Run it with `sudo` if you also want the firewall rules recorded.
 
-3. In the issue, tell me the harness and its version, the model, how long it ran and what it cost.
+2. Upload that file at [halyard.s4yhii.com/submit](https://halyard.s4yhii.com/submit). The limit is
+   64 MB. You get your score out of 74 within a couple of minutes, and it goes on the leaderboard.
+   The site deletes the file after grading. The logs contain every request your harness sent, so
+   check that it didn't send any real keys.
 
-I'll reply with your score out of 74, split by kind of bug. A bug counts only when the server's
-records prove it was exploited. A couple of checks need my full lab setup and can't be scored from
-your own run.
+A bug counts only when the server's records prove it was exploited.
 
 ## Clean up
 
